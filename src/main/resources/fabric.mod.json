@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "name": "${mod_name}",
+  "icon": "icon.png",
+  "version": "${mod_version}",
+  "description": "Singleplayer BedWars/PvP audio testing arena with simulated remote player NPCs, occlusion walls/floors, hotbar controls, and a scenario selector GUI.",
+  "authors": [
+    "24Client"
+  ],
+  "entrypoints": {
+    "client": [
+      {
+        "value": "org.polyfrost.soundrangetester.SoundRangeTesterEntrypoint"
+      }
+    ]
+  },
+  "mixins": [
+    "mixins.${mod_id}.json"
+  ],
+  "license": "GPL-3.0",
+  "environment": "client",
+  "depends": {
+    "minecraft": "${minecraft_version_range}",
+    "fabricloader": ">=${loader_version}",
+    "fabric-language-kotlin": "*"
+  }
+}

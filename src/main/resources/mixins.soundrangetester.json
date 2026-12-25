@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "compatibilityLevel": "JAVA_8",
+  "minVersion": "0.8",
+  "package": "org.polyfrost.soundrangetester.mixin",
+  "refmap": "mixins.soundrangetester.refmap.json",
+  "verbose": true,
+  "client": [
+    "Accessor_PlayerInfoS2CPacket",
+    "Mixin_CommandManager",
+    "Mixin_MinecraftServer",
+    "Mixin_ServerPlayNetworkHandler"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
