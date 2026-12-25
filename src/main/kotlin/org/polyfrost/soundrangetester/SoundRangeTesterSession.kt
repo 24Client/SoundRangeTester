@@ -457,7 +457,9 @@ object SoundRangeTesterSession {
 
         if (cycle == 1) {
             npc.swingArm(player)
-            spawnVisualEntity(player, ArrowEntity(world, startX, flyY, baseZ), 63)
+            val fb = ArrowEntity(world, startX, flyY, baseZ)
+            fb.velocityX = 0.15
+            spawnVisualEntity(player, fb, 63, data = 1)
             FakeNpc.sendServerRadiusSound(player, "mob.ghast.fireball", startX, flyY, baseZ, 1.0f, 0.95f)
         } else if (cycle in 2..22 && activeProjectileId != 0) {
             val u = (cycle - 1) / 21.0
@@ -678,7 +680,9 @@ object SoundRangeTesterSession {
 
             // 2. Fireball flyby (24 m/s passing 3 blocks to your left)
             cycle == 55 -> {
-                spawnVisualEntity(player, ArrowEntity(world, px - 3.0, py + 0.5, pz + span), 63)
+                val fb = ArrowEntity(world, px - 3.0, py + 0.5, pz + span)
+                fb.velocityZ = -0.15
+                spawnVisualEntity(player, fb, 63, data = 1)
             }
             cycle in 56..118 && activeProjectileId != 0 -> {
                 val u = (cycle - 55) / 63.0
@@ -740,11 +744,11 @@ object SoundRangeTesterSession {
         }
     }
 
-    private fun spawnVisualEntity(player: ServerPlayerEntity, entity: Entity, typeId: Int) {
+    private fun spawnVisualEntity(player: ServerPlayerEntity, entity: Entity, typeId: Int, data: Int = 0) {
         removeVisualEntity(player)
         entity.networkId = PROJ_ID
         activeProjectileId = PROJ_ID
-        player.networkHandler.sendPacket(AddEntityS2CPacket(entity, typeId))
+        player.networkHandler.sendPacket(AddEntityS2CPacket(entity, typeId, data))
     }
 
     private fun moveVisualEntity(player: ServerPlayerEntity, id: Int, x: Double, y: Double, z: Double, onGround: Boolean) {
