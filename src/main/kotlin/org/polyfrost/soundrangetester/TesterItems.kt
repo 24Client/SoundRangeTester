@@ -255,6 +255,7 @@ object TesterItems {
         TestScenario.CONSUMABLES_UTILITY -> ItemStack(Items.GOLDEN_APPLE)
         TestScenario.BRIDGE_RUSH -> ItemStack(Items.GOLDEN_BOOTS)
         TestScenario.BED_DEFENSE_BREAK -> ItemStack(Items.BED)
+        TestScenario.PROJECTILE_FLYBY -> ItemStack(Items.ARROW)
     }
 
     private fun distanceWoolColor(dist: Int): Int = when {

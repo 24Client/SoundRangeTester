@@ -65,6 +65,12 @@ enum class TestScenario(
         displayName = "Bed Defense Break & Dragon Growl",
         description = "NPC shatters glass, mines endstone/wood/wool, and triggers bed break.",
         guiSlot = 21,
+    ),
+    PROJECTILE_FLYBY(
+        id = "flyby",
+        displayName = "Projectile Flybys & Sky-Drop TNT",
+        description = "Arrows, fireballs, pearls, and falling TNT whiz past you to test Doppler.",
+        guiSlot = 22,
     );
 
     fun next(): TestScenario {

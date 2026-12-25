@@ -212,6 +212,7 @@ object SoundRangeTesterSession {
             TestScenario.CONSUMABLES_UTILITY -> tickConsumablesUtility(player, baseX, baseY, baseZ)
             TestScenario.BRIDGE_RUSH -> tickBridgeRush(player, world, currentArena, baseX, baseY)
             TestScenario.BED_DEFENSE_BREAK -> tickBedDefenseBreak(player, world, currentArena, baseX, baseY, baseZ)
+            TestScenario.PROJECTILE_FLYBY -> tickProjectileFlyby(player, world, currentArena)
         }
     }
 
@@ -303,6 +304,9 @@ object SoundRangeTesterSession {
                 npcA = FakeNpc(world, NPC_A_ID, "Breaker", baseX, baseY, baseZ).also {
                     it.spawn(player, ItemStack(Items.IRON_SWORD))
                 }
+            }
+            TestScenario.PROJECTILE_FLYBY -> {
+                // Projectiles fly directly past the player's platform for Doppler & flight audio testing
             }
         }
         sendActionBar(player)
@@ -649,6 +653,72 @@ object SoundRangeTesterSession {
             82 -> {
                 npc.swingArm(player)
                 player.networkHandler.sendPacket(SoundEventS2CPacket("mob.enderdragon.growl", bx + 0.5, by + 1.0, bz + 0.5, 10.0f, 1.0f))
+            }
+        }
+    }
+
+    private fun tickProjectileFlyby(player: ServerPlayerEntity, world: ServerWorld, currentArena: ArenaBuilder) {
+        val px = currentArena.originX + 0.5
+        val py = currentArena.originY + 2.2
+        val pz = currentArena.originZ + 0.5
+        val span = max(distance, 36).toDouble()
+        val cycle = scenarioTick % 260
+
+        when {
+            // 1. Arrow near-miss flyby (60 m/s passing 2 blocks to your right)
+            cycle == 1 -> {
+                spawnVisualEntity(player, ArrowEntity(world, px + 2.0, py, pz + span), 60)
+            }
+            cycle in 2..36 && activeProjectileId != 0 -> {
+                val u = (cycle - 1) / 35.0
+                val curZ = (pz + span) - u * (span * 1.9)
+                moveVisualEntity(player, activeProjectileId, px + 2.0, py, curZ, false)
+            }
+            cycle == 37 -> removeVisualEntity(player)
+
+            // 2. Fireball flyby (24 m/s passing 3 blocks to your left)
+            cycle == 55 -> {
+                spawnVisualEntity(player, ArrowEntity(world, px - 3.0, py + 0.5, pz + span), 63)
+            }
+            cycle in 56..118 && activeProjectileId != 0 -> {
+                val u = (cycle - 55) / 63.0
+                val curZ = (pz + span) - u * (span * 1.8)
+                moveVisualEntity(player, activeProjectileId, px - 3.0, py + 0.5, curZ, false)
+                player.networkHandler.sendPacket(
+                    ParticleS2CPacket(ParticleType.SMOKE_NORMAL, true, (px - 3.0).toFloat(), (py + 0.5).toFloat(), curZ.toFloat(), 0f, 0f, 0f, 0f, 2),
+                )
+            }
+            cycle == 119 -> removeVisualEntity(player)
+
+            // 3. Ender Pearl flyby arcing overhead right past you
+            cycle == 135 -> {
+                spawnVisualEntity(player, ArrowEntity(world, px + 2.2, py + 1.5, pz + span), 65)
+            }
+            cycle in 136..182 && activeProjectileId != 0 -> {
+                val u = (cycle - 135) / 47.0
+                val curZ = (pz + span) - u * (span * 1.8)
+                val arcY = py + 1.0 + sin(u * PI) * 4.5
+                moveVisualEntity(player, activeProjectileId, px + 2.2, arcY, curZ, false)
+            }
+            cycle == 183 -> {
+                removeVisualEntity(player)
+                val landZ = pz - span * 0.8
+                player.networkHandler.sendPacket(SoundEventS2CPacket("mob.endermen.portal", px + 2.2, py, landZ, 10.0f, 1.0f))
+            }
+
+            // 4. Sky-dropped Primed TNT falling straight from Y+34 down past you
+            cycle == 200 -> {
+                spawnVisualEntity(player, PrimedTntEntity(world, px, currentArena.originY + 34.0, pz + 3.0, null), 50)
+            }
+            cycle in 201..232 && activeProjectileId != 0 -> {
+                val t = (cycle - 200) / 32.0
+                // Realistic gravity acceleration (y drops quadratically!)
+                val curY = (currentArena.originY + 34.0) - (t * t) * 32.5
+                moveVisualEntity(player, activeProjectileId, px, curY, pz + 3.0, false)
+            }
+            cycle == 233 -> {
+                removeVisualEntity(player)
+                triggerRealisticExplosion(player, px, currentArena.originY + 1.5, pz + 3.0)
             }
         }
     }
